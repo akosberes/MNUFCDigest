@@ -1,0 +1,29 @@
+name: MNUFC Twitter to Discord Digest
+
+on:
+  schedule:
+    # Runs every 3 days at 14:00 UTC (8:00 AM CST / 9:00 AM CDT)
+    - cron: "0 14 */3 * *"
+  workflow_dispatch: # Allows manual test runs from the Actions tab
+
+jobs:
+  run-digest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run MNUFC digest script
+        env:
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python mnufc_digest.py
